@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nawaab-code/StStephens-scraper/main/schema/timetable.schema.json",
+  "title": "Timetable: the weekly schedule",
+  "description": "DRAFT, UNVERIFIED: written before anyone signed in. A weekly timetable, as a list of days that each hold timed slots. Whether the portal publishes one at all, and whether it is per student or per class, is not known.",
+  "x-status": "draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["days"],
+  "properties": {
+    "days": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["day", "slots"],
+        "properties": {
+          "day": { "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] },
+          "slots": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["start", "end", "title"],
+              "properties": {
+                "start": { "$ref": "common.schema.json#/$defs/timeOfDay" },
+                "end": { "$ref": "common.schema.json#/$defs/timeOfDay" },
+                "title": { "$ref": "common.schema.json#/$defs/title" },
+                "course_code": { "$ref": "common.schema.json#/$defs/nullableText" },
+                "kind": {
+                  "description": "Null when the portal does not say.",
+                  "enum": ["lecture", "tutorial", "practical", "other", null]
+                },
+                "room": { "$ref": "common.schema.json#/$defs/nullableText" },
+                "teacher": { "$ref": "common.schema.json#/$defs/nullableText" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

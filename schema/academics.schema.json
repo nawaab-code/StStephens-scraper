@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nawaab-code/StStephens-scraper/main/schema/academics.schema.json",
+  "title": "Academics: attendance and marks per course",
+  "description": "DRAFT, UNVERIFIED: written before anyone signed in. ACADEMIC data: a student's own attendance and internal marks. Closed on purpose: every object sets additionalProperties false so a consumer can refuse unknown fields, and nothing here names a student (no name, email, roll number or photo). A course is named by `course_code` and `title`, to be joined to the dashboard's courses. A missing `attendance` or `marks` means that part was not read; an empty `marks` array means it was read and is empty.",
+  "x-status": "draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["courses"],
+  "properties": {
+    "courses": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["course_code", "title"],
+        "properties": {
+          "course_code": { "$ref": "common.schema.json#/$defs/nullableText" },
+          "title": { "$ref": "common.schema.json#/$defs/title" },
+          "attendance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["classes_held", "classes_attended", "percentage"],
+            "properties": {
+              "classes_held": { "type": ["integer", "null"], "minimum": 0 },
+              "classes_attended": { "type": ["integer", "null"], "minimum": 0 },
+              "percentage": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+            }
+          },
+          "marks": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["component", "obtained", "maximum"],
+              "properties": {
+                "component": {
+                  "description": "The portal's name for the assessment, for example an internal test or an assignment.",
+                  "$ref": "common.schema.json#/$defs/title"
+                },
+                "obtained": { "$ref": "common.schema.json#/$defs/score" },
+                "maximum": { "$ref": "common.schema.json#/$defs/score" },
+                "remark": {
+                  "description": "Text the portal shows instead of, or beside, a number (absent, exempt, and so on). Null when none.",
+                  "$ref": "common.schema.json#/$defs/nullableText"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

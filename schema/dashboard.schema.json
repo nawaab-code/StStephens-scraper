@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nawaab-code/StStephens-scraper/main/schema/dashboard.schema.json",
+  "title": "Dashboard: the student and their courses",
+  "description": "DRAFT, UNVERIFIED: written before anyone signed in, from what a student portal is likely to show. Every field is a guess until it is checked against a real signed-in page. IDENTITY data: who the student is, and the courses they are registered for. A consumer that does not trust a client to say who it is should not accept identity data from one. Fields the portal does not show are null, never invented.",
+  "x-status": "draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["student", "courses"],
+  "properties": {
+    "student": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "email", "roll_number", "programme", "year", "semester"],
+      "properties": {
+        "name": { "$ref": "common.schema.json#/$defs/title" },
+        "email": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "roll_number": {
+          "description": "Whatever the portal shows as the student's roll or registration number. Null when it shows none.",
+          "$ref": "common.schema.json#/$defs/nullableText"
+        },
+        "programme": {
+          "description": "The degree programme as the portal writes it, for example a B.A. (Hons) in some subject.",
+          "$ref": "common.schema.json#/$defs/nullableText"
+        },
+        "year": { "type": ["integer", "null"], "minimum": 1, "maximum": 8 },
+        "semester": { "$ref": "common.schema.json#/$defs/term" }
+      }
+    },
+    "courses": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "title"],
+        "properties": {
+          "code": {
+            "description": "The portal's course or paper code. Null when it shows none; then `title` is the only name.",
+            "$ref": "common.schema.json#/$defs/nullableText"
+          },
+          "title": { "$ref": "common.schema.json#/$defs/title" },
+          "credits": { "$ref": "common.schema.json#/$defs/score" }
+        }
+      }
+    }
+  }
+}
