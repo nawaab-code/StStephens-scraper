@@ -17,17 +17,29 @@ test('the stages are the five data sets', () => {
   assert.deepEqual([...STAGES], ['dashboard', 'academics', 'timetable', 'calendar', 'academic_history']);
 });
 
-test('every reader is a placeholder that says so', async () => {
-  for (const stage of STAGES) {
+test('readers without a recorded page are placeholders that say so', async () => {
+  for (const stage of STAGES.filter((s) => s !== 'dashboard')) {
     await assert.rejects(readers[stage]({}), (err) => err instanceof ReaderNotImplementedError && err.stage === stage && err.code === 'reader_not_implemented');
   }
+});
+
+test('the dashboard stage reads the profile and the semester list', async () => {
+  const p = await portal();
+  const result = await scrape({ credentials: { email: FAKE_EMAIL, password: FAKE_PASSWORD }, stages: ['dashboard'], client: p.client });
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.dashboard.student.name, 'Test Student');
+  assert.deepEqual(result.dashboard.semesters, [{ number: 1, label: 'Semester 1' }, { number: 2, label: 'Semester 2' }]);
+  assert.ok(p.requests.every((r) => r.method !== 'POST' || r.path === '/signin'), 'only the sign-in is ever posted');
+  validate('dashboard', result.dashboard);
+  validate('result', result);
 });
 
 test('a scrape signs in, reports every unbuilt stage as an error, and validates against the result schema', async () => {
   const p = await portal();
   const result = await scrape({ credentials: { email: FAKE_EMAIL, password: FAKE_PASSWORD }, client: p.client });
   assert.equal(result.schema_version, 0);
-  assert.deepEqual(result.errors.map((e) => e.stage), [...STAGES]);
+  assert.deepEqual(result.errors.map((e) => e.stage), STAGES.filter((s) => s !== 'dashboard'));
+  assert.ok(result.dashboard);
   assert.ok(result.errors.every((e) => e.code === 'reader_not_implemented'));
   validate('result', result);
 });

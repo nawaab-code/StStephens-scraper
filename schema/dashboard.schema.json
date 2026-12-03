@@ -1,46 +1,47 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/nawaab-code/StStephens-scraper/main/schema/dashboard.schema.json",
-  "title": "Dashboard: the student and their courses",
-  "description": "DRAFT, UNVERIFIED: written before anyone signed in, from what a student portal is likely to show. Every field is a guess until it is checked against a real signed-in page. IDENTITY data: who the student is, and the courses they are registered for. A consumer that does not trust a client to say who it is should not accept identity data from one. Fields the portal does not show are null, never invented.",
-  "x-status": "draft",
+  "title": "Dashboard: the student's profile and their semesters",
+  "description": "OBSERVED once: written from one real signed-in profile page and one real semester list, so the fields below exist on the portal, but only one student's pages have been seen and optional values may be blank for others. IDENTITY and personal data: who the student is, including date of birth, mobile number and parents' names. A consumer that does not trust a client to say who it is should not accept this from one. Values the portal leaves blank are null.",
+  "x-status": "observed",
   "type": "object",
   "additionalProperties": false,
-  "required": ["student", "courses"],
+  "required": ["student", "semesters"],
   "properties": {
     "student": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "email", "roll_number", "programme", "year", "semester"],
+      "required": ["name", "date_of_birth", "programme", "email", "mobile", "college_id", "enrollment_number", "roll_number", "father_name", "mother_name"],
       "properties": {
         "name": { "$ref": "common.schema.json#/$defs/title" },
+        "date_of_birth": {
+          "description": "The portal writes it as YYYY-MM-DD. Null if blank or in any other form.",
+          "oneOf": [{ "$ref": "common.schema.json#/$defs/plainDate" }, { "type": "null" }]
+        },
+        "programme": { "$ref": "common.schema.json#/$defs/nullableText" },
         "email": { "$ref": "common.schema.json#/$defs/nullableText" },
-        "roll_number": {
-          "description": "Whatever the portal shows as the student's roll or registration number. Null when it shows none.",
+        "mobile": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "college_id": {
+          "description": "The portal's \"CollegeID\".",
           "$ref": "common.schema.json#/$defs/nullableText"
         },
-        "programme": {
-          "description": "The degree programme as the portal writes it, for example a B.A. (Hons) in some subject.",
-          "$ref": "common.schema.json#/$defs/nullableText"
-        },
-        "year": { "type": ["integer", "null"], "minimum": 1, "maximum": 8 },
-        "semester": { "$ref": "common.schema.json#/$defs/term" }
+        "enrollment_number": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "roll_number": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "father_name": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "mother_name": { "$ref": "common.schema.json#/$defs/nullableText" }
       }
     },
-    "courses": {
+    "semesters": {
+      "description": "The semesters the attendance dashboard lists, in the portal's order. Their attendance and marks are read by the `academics` stage.",
       "type": "array",
-      "maxItems": 60,
+      "maxItems": 12,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["code", "title"],
+        "required": ["number", "label"],
         "properties": {
-          "code": {
-            "description": "The portal's course or paper code. Null when it shows none; then `title` is the only name.",
-            "$ref": "common.schema.json#/$defs/nullableText"
-          },
-          "title": { "$ref": "common.schema.json#/$defs/title" },
-          "credits": { "$ref": "common.schema.json#/$defs/score" }
+          "number": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "label": { "$ref": "common.schema.json#/$defs/title" }
         }
       }
     }

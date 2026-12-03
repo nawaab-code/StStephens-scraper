@@ -156,6 +156,24 @@ data.
   `/internal_marks_confirmation` and a separate host (`efile.ststephens.edu`).
   The scraper must not submit any form it has not been asked to.
 
+### Pages read so far (structure only)
+
+| Path | Result |
+| --- | --- |
+| `/profile_info` | **Profile.** Ten label and value pairs, each a `div.alert-info` (label) followed by a `div.alert-success` (value): Name, DOB (`YYYY-MM-DD`), Programme, Email, Mobile, CollegeID, Enrollment No., Roll No., Father's Name, Mother's Name. Parser: `src/parse/profile.js`. |
+| `/semester_attenadance_dashboard` | **Semester list.** One `h3.panel-title` per semester ("Semester 1" and so on) with three buttons: `/semester_attenadance/<id>` (attendance), `/internal_assessment_marks/<id>` and `/continuous_assessment_marks/<id>`. The `<id>` is a small number the portal assigns per semester, the same in all three links. Parser: `src/parse/semesters.js`. The path really is spelled `attenadance`. |
+| `/semester_attenadance/<id>`, `/internal_assessment_marks/<id>`, `/continuous_assessment_marks/<id>` | **Not read yet.** These are the attendance and marks pages; they are the next recording needed. |
+| `/profile/calendar` | Not a college calendar: an order page for a society's photo calendar, closed. Nothing to read. |
+| `/profile/viewfiles` | A table of old exam notices as PDF links (SR.NO, Name Of Document, Uploading Date & Time). Not student records. |
+| `/newscirculars` | Notices list. The page is an empty table that a script fills by `POST`ing to `/newscirculars/list` and reading JSON (a server-side DataTables table). Not student records. |
+| `/paper` | Redirected to `/home` for this account. |
+| `/attendance@stku`, `/application`, `/elective_new_education` | `400`, `404`, `404` for this account (the tiles may be switched off or for other students). |
+
+**No timetable page, no college calendar and no results or grades page has
+been found**, so the `timetable`, `calendar` and `academic_history` readers
+stay placeholders. Results, if the portal has them, may sit behind a tile this
+account does not show or behind the marks pages above.
+
 ## What is not known
 
 Everything that needs a real sign-in to see:

@@ -4,11 +4,19 @@
  */
 module.exports = {
   dashboard: {
-    student: { name: 'Test Student', email: 'student@example.test', roll_number: 'TEST-0001', programme: 'Example Programme', year: 1, semester: 1 },
-    courses: [
-      { code: 'EX101', title: 'Example Course One', credits: 4 },
-      { code: null, title: 'Example Course Two' },
-    ],
+    student: {
+      name: 'Test Student',
+      date_of_birth: '2000-01-31',
+      programme: 'Example Programme',
+      email: 'student@example.test',
+      mobile: '9000000000',
+      college_id: 'TEST-0001',
+      enrollment_number: 'ENR-TEST-0001',
+      roll_number: 'ROLL-TEST-0001',
+      father_name: null,
+      mother_name: null,
+    },
+    semesters: [{ number: 1, label: 'Semester 1' }, { number: 2, label: 'Semester 2' }],
   },
   academics: {
     courses: [

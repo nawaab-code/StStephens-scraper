@@ -12,9 +12,10 @@ colleges.
 **Portal:** the [student login](https://apf.ststephens.edu)
 on the [St. Stephen's College site](https://www.ststephens.edu).
 
-> **Status: early draft. Only signing in is built.** Nothing behind the login
-> works yet, because nobody has signed in to see those pages, and this project
-> does not guess at markup it has not seen. See [Status](#status).
+> **Status: early draft.** Signing in and the profile and semester list work.
+> Attendance and marks are next. This project only reads pages that have been
+> recorded from the real portal and does not guess at markup it has not seen.
+> See [Status](#status).
 
 ## Status
 
@@ -23,8 +24,10 @@ on the [St. Stephen's College site](https://www.ststephens.edu).
 | Public sign-in page: fields, cookies, bot checks | **Observed** (read-only, no sign-in). Notes in [docs/portal-notes.md](docs/portal-notes.md). |
 | Sign-in module (`createSession`) | **Built, partly assumed.** The form handling is checked against the real public page. A successful sign-in has been seen once (it lands on `/home`, a tile dashboard); what a *failed* one looks like is still **assumed** (see `src/loginResponse.js`). It fails closed on anything unexpected. |
 | Command line tool `ststephens-scrape` | **Built**: `check`, `login`, `scrape`. |
-| Readers for the pages behind the login (dashboard, attendance and marks, timetable, calendar, academic history) | **Not built.** Placeholders that throw `reader_not_implemented`. |
-| JSON Schemas in [schema/](schema/) | **Draft, unverified.** Written before anyone signed in, from what a student portal is likely to show. Every field is a guess until checked against real pages. `schema_version` is `0` until then. |
+| `dashboard` reader: profile (name, date of birth, programme, email, mobile, college id, enrollment and roll numbers, parents' names) and the list of semesters | **Built from real pages** (one student's), with parsers in `src/parse/`. |
+| `academics` reader: attendance and internal and continuous assessment marks, per semester | **Not built yet.** The pages are known (`/semester_attenadance/<id>` and two others) but have not been recorded. |
+| `timetable`, `calendar`, `academic_history` readers | **Not built, and no page found.** The signed-in home has no timetable, college calendar or results tile for the account tried. They stay placeholders that throw `reader_not_implemented`. |
+| JSON Schemas in [schema/](schema/) | `dashboard` is **observed**. The other four are **drafts**, guesses until checked against real pages. `schema_version` is `0` until then. |
 | Tests | Unit tests against made-up pages and a local fake portal. None contacts the real portal. |
 
 ### What the portal's sign-in is
@@ -71,8 +74,8 @@ set -a; . ./.env; set +a
 printf '{"email":"%s","password":"%s"}' "$STSTEPHENS_EMAIL" "$STSTEPHENS_PASSWORD" | node bin/ststephens-scrape.js login
 ```
 
-`scrape` signs in and tries every data set, but until the readers exist it
-reports `reader_not_implemented` for each and exits with code 7.
+`scrape` signs in and reads every data set. The ones without a reader yet report
+`reader_not_implemented`, and the run then exits with code 7.
 
 Exit codes: `0` ok, `1` failed, `2` usage, `3` wrong email or password, `4`
 sign-in asks for more than email and password, `5` portal unreachable or

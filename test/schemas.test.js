@@ -12,12 +12,13 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 const DATA_SETS = ['dashboard', 'academics', 'timetable', 'calendar', 'academic_history'];
 const FILE_FOR = { academic_history: 'academic-history' };
 
-test('every schema compiles in strict mode, belongs to this repo and is marked draft', () => {
+test('every schema compiles in strict mode, belongs to this repo and states its status', () => {
   assert.deepEqual(Object.keys(schemas).sort(), ['academic-history', 'academics', 'calendar', 'common', 'dashboard', 'result', 'timetable']);
   for (const [name, schema] of Object.entries(schemas)) {
     assert.equal(schema.$id, `https://raw.githubusercontent.com/nawaab-code/StStephens-scraper/main/schema/${name}.schema.json`);
-    assert.equal(schema['x-status'], 'draft', `${name} must say it is a draft`);
-    assert.match(schema.description, /DRAFT/, `${name} description must say DRAFT`);
+    const status = schema['x-status'];
+    assert.ok(['draft', 'observed'].includes(status), `${name} must say whether it is a draft or observed`);
+    assert.match(schema.description, status === 'draft' ? /DRAFT/ : /OBSERVED/, `${name} description must state its status`);
   }
 });
 
@@ -73,8 +74,7 @@ test('result: accepts data sets and errors, and refuses a wrong version or stage
   validate('result', { schema_version: 0, errors: [] });
   validate('result', {
     schema_version: 0,
-    student: docs.dashboard.student,
-    courses: docs.dashboard.courses,
+    dashboard: docs.dashboard,
     academics: docs.academics,
     timetable: docs.timetable,
     calendar: docs.calendar,

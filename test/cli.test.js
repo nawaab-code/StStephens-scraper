@@ -73,11 +73,12 @@ test('unreadable stdin is a usage error that does not echo the input', async () 
   assert.ok(!r.stderr.includes('hunter2'));
 });
 
-test('scrape prints the result document and exits 7 while the readers are placeholders', async () => {
+test('scrape prints the result document and exits 7 while some readers are placeholders', async () => {
   const r = await run(['scrape', '--stage', 'dashboard,timetable'], { stdin: creds() });
   assert.equal(r.code, EXIT.NOT_IMPLEMENTED);
   const result = JSON.parse(r.stdout);
-  assert.deepEqual(result.errors.map((e) => e.stage), ['dashboard', 'timetable']);
+  assert.deepEqual(result.errors.map((e) => e.stage), ['timetable']);
+  assert.equal(result.dashboard.student.name, 'Test Student');
 });
 
 test('exit codes by error code', () => {
