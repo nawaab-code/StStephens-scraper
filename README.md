@@ -12,9 +12,84 @@ colleges.
 **Portal:** the [student login](https://apf.ststephens.edu)
 on the [St. Stephen's College site](https://www.ststephens.edu).
 
-> **Status: just started.** There is no code yet and nothing here can be
-> installed or run. This README describes what the project is for and the
-> rules it will follow, so the work has a shared starting point.
+> **Status: early draft. Only signing in is built.** Nothing behind the login
+> works yet, because nobody has signed in to see those pages, and this project
+> does not guess at markup it has not seen. See [Status](#status).
+
+## Status
+
+| Piece | State |
+| --- | --- |
+| Public sign-in page: fields, cookies, bot checks | **Observed** (read-only, no sign-in). Notes in [docs/portal-notes.md](docs/portal-notes.md). |
+| Sign-in module (`createSession`) | **Built, partly assumed.** The form handling is checked against the real public page. What a *successful* and a *failed* sign-in look like is **assumed**, because no real sign-in has been seen (see `src/loginResponse.js`). It fails closed on anything unexpected. |
+| Command line tool `ststephens-scrape` | **Built**: `check`, `login`, `scrape`. |
+| Readers for the pages behind the login (dashboard, attendance and marks, timetable, calendar, academic history) | **Not built.** Placeholders that throw `reader_not_implemented`. |
+| JSON Schemas in [schema/](schema/) | **Draft, unverified.** Written before anyone signed in, from what a student portal is likely to show. Every field is a guess until checked against real pages. `schema_version` is `0` until then. |
+| Tests | Unit tests against made-up pages and a local fake portal. None contacts the real portal. |
+
+### What the portal's sign-in is
+
+An email address and a password, in a plain form. No security code, captcha or
+second factor was seen on the public page, and the page does not react to the
+browser or user agent, so the sign-in needs no Chrome or Playwright: it is
+plain HTTPS with an in-memory cookie jar. The details, and everything still
+unknown, are in [docs/portal-notes.md](docs/portal-notes.md).
+
+## Install and run
+
+You need Node.js 22 or newer. Nothing is published to npm yet, so run it from a
+checkout:
+
+```bash
+git clone https://github.com/nawaab-code/StStephens-scraper.git
+cd StStephens-scraper
+npm ci
+npm test
+```
+
+Check that the public sign-in page still looks as expected (sends no
+credentials):
+
+```bash
+node bin/ststephens-scrape.js check
+```
+
+Test your own credentials. They are read from **stdin as JSON** or, in a
+terminal, from a prompt (the password is not shown). They are never taken from
+arguments or the environment, and nothing is saved:
+
+```bash
+node bin/ststephens-scrape.js login
+```
+
+If you keep your own sign-in in a git-ignored `.env` (copy
+[.env.example](.env.example)), you can pipe it in without the tool reading the
+file itself:
+
+```bash
+set -a; . ./.env; set +a
+printf '{"email":"%s","password":"%s"}' "$STSTEPHENS_EMAIL" "$STSTEPHENS_PASSWORD" | node bin/ststephens-scrape.js login
+```
+
+`scrape` signs in and tries every data set, but until the readers exist it
+reports `reader_not_implemented` for each and exits with code 7.
+
+Exit codes: `0` ok, `1` failed, `2` usage, `3` wrong email or password, `4`
+sign-in asks for more than email and password, `5` portal unreachable or
+limiting requests, `6` portal changed, `7` reader not implemented.
+
+### As a library
+
+```js
+const { createSession } = require('./src');
+
+const session = await createSession({ credentials: { email, password } });
+const page = await session.get('/some/path'); // same origin only
+session.close();
+```
+
+The password is used for one `POST` and is not kept. The session only talks to
+`https://apf.ststephens.edu`; a redirect to anywhere else is refused.
 
 ## Goals
 
@@ -36,24 +111,39 @@ on the [St. Stephen's College site](https://www.ststephens.edu).
 - Storing credentials, cookies or any student data. Results go to the caller;
   nothing is kept.
 
-## Planned layout
-
-This will change as the work starts.
+## Layout
 
 ```text
-src/       login, page readers and the public API
-schema/    JSON Schemas for each data set
-test/      unit tests and recorded fixtures with all personal data removed
+src/       sign-in, HTTP client, readers (placeholders) and the public API
+schema/    draft JSON Schemas for each data set
+test/      unit tests, made-up fixtures and a local fake portal
 bin/       the command line tool
+tools/     capture-portal-page.js, for recording signed-in pages (see below)
+docs/      portal-notes.md: what is known about the portal
 ```
+
+## Building the readers
+
+The next step needs a signed-in recording of each page. If you are the student
+whose account it is, run this **on your own machine**:
+
+```bash
+node tools/capture-portal-page.js --out ~/ststephens-captures
+```
+
+It signs in, saves the page the sign-in lands on, and lists the links on it.
+Name more pages with `--path /some/page`. The saved pages contain **your own
+real data**: the tool writes outside this repository, refuses to write inside
+it, and what it saves must never be committed or pasted anywhere public. A
+reader is then written from the page's *shape*, with a fixture made up by hand.
 
 ## Privacy
 
-This repository is public. Never commit a real USN or registration number,
-password, cookie, session file, captured portal page, screenshot of a portal
-page, or any other student data. Test fixtures must be made-up or fully
-anonymised. `.gitignore` blocks the common capture and credential files, but it
-is a safety net and not a substitute for checking what you commit.
+This repository is public. Never commit a real roll number, registration number,
+email address or password, cookie, session file, captured portal page, screenshot of a
+portal page, or any other student data. Test fixtures must be made-up or fully
+anonymised. `.gitignore` blocks the common capture and credential files (including
+`.env`), but it is a safety net and not a substitute for checking what you commit.
 
 To report a security problem, use
 [GitHub's private vulnerability reporting](https://github.com/nawaab-code/StStephens-scraper/security/advisories/new)
