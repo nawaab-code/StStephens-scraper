@@ -22,6 +22,7 @@ const path = require('node:path');
 const { createSession } = require('../src/session');
 const { readCredentials } = require('../src/cli/input');
 const { ScraperError } = require('../src/errors');
+const { stripNonContent } = require('../src/html');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 
@@ -53,7 +54,7 @@ function fileNameFor(pathname) {
 function sameOriginLinks(html, pageUrl) {
   const origin = new URL(pageUrl).origin;
   const found = new Set();
-  for (const match of String(html).replace(/<!--[\s\S]*?-->/g, '').matchAll(/\bhref\s*=\s*["']([^"'#]+)["']/gi)) {
+  for (const match of stripNonContent(html).matchAll(/\bhref\s*=\s*["']([^"'#]+)["']/gi)) {
     try {
       const url = new URL(match[1], pageUrl);
       if (url.origin === origin) found.add(url.pathname + url.search);

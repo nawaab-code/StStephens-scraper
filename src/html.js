@@ -8,12 +8,46 @@
  * tags do not do that.
  */
 
-/** Removes comments, scripts and styles, so commented-out or scripted markup is never read as real. */
+/**
+ * Removes every region that starts at `open` and runs to the next `close`
+ * (or to the end of the text when it never closes). Linear: it scans with
+ * `indexOf` and never backtracks. `open` and `close` are lower case and are
+ * matched case-insensitively.
+ */
+function removeRegions(text, open, close, closeSkipsToTagEnd = false) {
+  const lower = text.toLowerCase();
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const start = lower.indexOf(open, from);
+    if (start === -1) return out + text.slice(from);
+    out += text.slice(from, start);
+    const closeAt = lower.indexOf(close, start + open.length);
+    if (closeAt === -1) return out;
+    from = closeAt + close.length;
+    if (closeSkipsToTagEnd) {
+      // A closing tag may carry spaces or other junk before its `>`.
+      const tagEnd = lower.indexOf('>', from);
+      if (tagEnd === -1) return out;
+      from = tagEnd + 1;
+    }
+  }
+}
+
+/**
+ * Removes comments, scripts and styles, so commented-out or scripted markup is
+ * never read as real. It repeats until nothing changes, because removing one
+ * region can join the text on either side into a new one.
+ */
 function stripNonContent(html) {
-  return String(html)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
-    .replace(/<style\b[\s\S]*?<\/style\s*>/gi, '');
+  let text = String(html);
+  for (let previous = null; previous !== text;) {
+    previous = text;
+    text = removeRegions(text, '<!--', '-->');
+    text = removeRegions(text, '<script', '</script', true);
+    text = removeRegions(text, '<style', '</style', true);
+  }
+  return text;
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" };
