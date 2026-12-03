@@ -6,9 +6,8 @@ A scraper that reads a student's **own** records from the
 [St. Stephen's College](https://www.ststephens.edu) student
 portal, with their own credentials, and returns them as plain JSON.
 
-It is the third college in [Better University](https://github.com/Nawaab-Labs/university-social-apps)'s
-plan to support more colleges. The first two are
-[msrit-scraper](https://github.com/nawaab-code/MSRIT-scraper) for MSRIT and [SRMIST-scraper](https://github.com/nawaab-code/SRMIST-scraper) for SRMIST.
+It is part of [Better University](https://github.com/Nawaab-Labs/university-social-apps)'s plan to support more
+colleges.
 
 **Portal:** the [student login](https://apf.ststephens.edu)
 on the [St. Stephen's College site](https://www.ststephens.edu).
@@ -23,11 +22,10 @@ on the [St. Stephen's College site](https://www.ststephens.edu).
   student can already see in the portal.
 - Return typed JSON that matches published schemas, so an app does not need to
   know how the portal is laid out.
-- Keep the output shape close to [msrit-scraper's schemas](https://github.com/nawaab-code/MSRIT-scraper/tree/main/schema)
+- Keep the output shape consistent across Better University's scrapers
   (dashboard, attendance and marks, timetable, calendar of events, academic
-  history). That way one app can support every college with the same models.
-  Where St. Stephen's has data MSRIT does not, or the other way round, the schema
-  differs and says so.
+  history), so one app can support every college with the same models. Where
+  this portal's data differs, the schema says so.
 - Run the same way for every student: on their own computer, from a terminal or
   inside the Better University desktop app.
 
@@ -63,12 +61,11 @@ rather than a public issue.
 
 ## Related
 
-- [msrit-scraper](https://github.com/nawaab-code/MSRIT-scraper), the MSRIT portal scraper this one is modelled on
 - [Better University](https://github.com/Nawaab-Labs/university-social-apps), the app that will use it
 
 ## Licence
 
-[PolyForm Strict 1.0.0](LICENSE), the same as msrit-scraper. It allows
+[PolyForm Strict 1.0.0](LICENSE). It allows
 noncommercial use but not redistribution or changes; read the licence for the
 exact terms. Copyright Nawaab Labs.
 
