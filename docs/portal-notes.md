@@ -1,0 +1,150 @@
+# Portal notes: the public login page
+
+Facts about the **public** sign-in page at <https://apf.ststephens.edu>, read
+on 2026-12-03 without signing in. Nothing here comes from a signed-in session,
+and nothing here is personal data. If the portal changes, this file is the
+first thing to update.
+
+## What was and was not done
+
+- Read with plain `GET` requests: the home page, `/signin` (a `GET`), the two
+  scripts the page loads from the college's own host, and `/robots.txt`.
+- **No credentials of any kind were sent**, not even made-up ones. The
+  sign-in form was never submitted, so everything about what happens *after* a
+  submit is unknown. See [What is not known](#what-is-not-known).
+- The one place this file says "assumed" is where the scraper's login code has
+  to make a choice that only a real sign-in can confirm.
+
+## The page
+
+| | |
+| --- | --- |
+| Title | `Home \| ST. STEPHEN'S ACADEMIC-ONE PORTAL` |
+| Heading | "Welcome to St. Stephen's Academic Management Portal (for junior members)" |
+| Server | Apache, HTTP/1.1, TLS. `http://` answers `302` to `https://apf.ststephens.edu/`. |
+| Stack | A PHP application whose session cookie is called `ci_session`. This is the default name used by the CodeIgniter framework, so that is the likely stack. |
+| Caching | `Cache-Control: no-store, no-cache, must-revalidate` on every page. |
+| Notices | The home page carries college announcements (fee bill dates, an IT help contact). They change; the scraper must not depend on them. |
+
+## The sign-in form
+
+One visible form, `id="login"`, `name="login"`:
+
+```html
+<form method="post" name="login" id="login" action="https://apf.ststephens.edu/signin">
+  <input type="email"    name="email"    value="">
+  <input type="password" name="password" value="">
+  <input type="checkbox" name="remember">
+  <button type="submit">Sign In</button>
+</form>
+```
+
+- **Credential: an email address and a password.** The label says "Email". It
+  is not a roll number or a date of birth. A comment in the page source says
+  students sign in with the credentials they used on the college's admission
+  portal, so the email is whatever the student registered there.
+- Method `POST`, content type `application/x-www-form-urlencoded` (the form has
+  no `enctype`), action `/signin` on the same host.
+- Fields: `email`, `password`, and an optional `remember` checkbox ("Remember
+  me", unchecked by default). The scraper never ticks it.
+- Above the email field there is an empty `<div class="text-center text-danger">`.
+  It is almost certainly where a sign-in error message is rendered.
+- **No hidden inputs and no CSRF token** in the form.
+- **No security code, captcha, OTP or second factor** on the form. The form has
+  no JavaScript handler: it is a plain browser form post.
+- Links: "Forgot Password?" goes to `/forgot_pwd`. The scraper never visits it.
+- `GET /signin` returns the same page as `/` (HTTP 200), so the form can be
+  fetched from either.
+
+### A hidden registration form
+
+The same page contains a second form, `name="register"`, posting to
+`/registerusertt`, inside a container with the `hide` class (so it is not
+visible). It has five text fields and two password fields. There is a
+`register.js` that talks about a captcha, but none of the page's forms has a
+captcha field, so that script appears to be left over. The scraper ignores this
+form. When it picks the sign-in form it must not pick this one: the
+registration form has two password inputs and a different action.
+
+### Commented-out content
+
+The page source holds HTML comments with older announcements, including a
+hidden "maintenance mode" heading and instructions for new students. A parser
+must strip comments before looking for forms, or it may read a commented-out
+form as real.
+
+## Scripts and third parties
+
+Loaded by the home page:
+
+| Script | What it does |
+| --- | --- |
+| `jquery.min.js`, `bootstrap.min.js` (college host) | Standard libraries. |
+| `home.js` (college host, 186 bytes) | Sets a minimum height on two layout elements. Nothing to do with sign-in. |
+| `register.js` (college host) | AJAX helpers for a captcha endpoint under `/assets/captcha/`, used by a registration form that is not on the page. Never called by the sign-in form. |
+| Google Tag Manager / Analytics (`gtag.js`, two measurement ids) | Analytics. Also Google Fonts for typefaces. |
+
+There is no bot-detection script, no fingerprinting library and no challenge
+page (no Cloudflare or reCAPTCHA markup) on the public page.
+
+## Cookies
+
+- Every response, including a `404`, sets `ci_session`: `HttpOnly; Secure;
+  SameSite=None; Path=/; Max-Age=7200` (two hours). The value is a fresh
+  opaque id each time.
+- No other cookie is set by the public page. (Analytics cookies are set by
+  Google's scripts in a browser, not by the college's server.)
+- Because a session cookie is issued before sign-in, a client must keep the
+  cookies it receives from the first `GET` and send them back with the sign-in
+  `POST`. Whether the id changes on a successful sign-in (a "session
+  fixation" defence) is not known; the scraper takes the newest cookie either
+  way.
+
+## How the page reacts to automated or non-Chrome clients
+
+Plain `GET /` was tried with five `User-Agent` values: `curl/8`,
+`python-requests/2.32`, `HeadlessChrome`, a desktop Chrome string and a
+desktop Firefox string. **All five got the same `200` and the same 17,302
+bytes.** The public page does not look at the user agent and no script on it
+checks `navigator.webdriver` or similar.
+
+This was a handful of single requests, not a stress test, and it says nothing
+about how the server treats the sign-in `POST` or pages behind it. A firewall
+in front of the portal could still refuse an address that sends many requests,
+so the scraper paces its requests and treats a refused connection as
+"back off", not "retry now".
+
+Consequences for the scraper:
+
+- A real browser is **not needed for the sign-in page**. A plain HTTPS client
+  with a cookie jar can fetch the form and post it, so this scraper does not
+  need Chrome or Playwright to log in.
+- It identifies itself honestly in its `User-Agent`
+  (`ststephens-scraper/<version> (+repository url)`) rather than pretending
+  to be a browser.
+- Pages behind the login may need JavaScript. That is unknown until someone
+  signs in. If they do, the session layer can be swapped for a browser
+  without changing the public API.
+
+## What is not known
+
+Everything that needs a real sign-in to see:
+
+- What a **wrong** password looks like: status code, redirect, error text, or
+  whether repeated failures lock the account or add a captcha. (The scraper
+  assumes a failure re-renders the login form or redirects back to it; see
+  `src/loginResponse.js`.)
+- What a **successful** sign-in looks like: the redirect target, the landing
+  page, whether `ci_session` changes, and whether the response sets other
+  cookies.
+- Whether the portal has a **sign-out** URL. The scraper does not guess one; it
+  just throws its cookies away when it finishes.
+- Whether a signed-in account can hold more than one session, and what the idle
+  timeout is (the cookie lifetime says two hours at most).
+- Every page behind the login: dashboard, attendance, marks, timetable,
+  calendar, history. The readers in `src/readers/` are placeholders and the
+  schemas in `schema/` are drafts for exactly this reason.
+- Whether any page behind the login needs JavaScript or loads data from a JSON
+  endpoint. If so, that is a far better thing to read than HTML.
+- Whether the same email can belong to a student and to someone else (an
+  applicant or alumnus account), and what those accounts see.
