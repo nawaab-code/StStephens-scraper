@@ -162,7 +162,9 @@ data.
 | --- | --- |
 | `/profile_info` | **Profile.** Ten label and value pairs, each a `div.alert-info` (label) followed by a `div.alert-success` (value): Name, DOB (`YYYY-MM-DD`), Programme, Email, Mobile, CollegeID, Enrollment No., Roll No., Father's Name, Mother's Name. Parser: `src/parse/profile.js`. |
 | `/semester_attenadance_dashboard` | **Semester list.** One `h3.panel-title` per semester ("Semester 1" and so on) with three buttons: `/semester_attenadance/<id>` (attendance), `/internal_assessment_marks/<id>` and `/continuous_assessment_marks/<id>`. The `<id>` is a small number the portal assigns per semester, the same in all three links. Parser: `src/parse/semesters.js`. The path really is spelled `attenadance`. |
-| `/semester_attenadance/<id>`, `/internal_assessment_marks/<id>`, `/continuous_assessment_marks/<id>` | **Not read yet.** These are the attendance and marks pages; they are the next recording needed. |
+| `/semester_attenadance/<id>` | **Attendance for one semester.** Heading "Semester I Attendance" (roman numeral), a block of the student's own details (not read), then one table. Columns: Paper Name, Year (an academic year such as `2025-2026`), Month, then LD, LA, LA % (lectures delivered, attended, percentage), TH, TA, TA % (tutorials), PH, PA, PA % (practicals), and in some semesters LJL, LJT, LJP (late joining). One row per paper and month, with the paper name repeated on each row and blank cells where a kind of class does not apply. Then a "Total" row (first cell spans three columns) and two summary rows, "Pre Exemption Semester N %" and "Post Exemption Semester N %", each holding the held sum, the attended sum (the formula text names EXM, EXECA and EXSP, the medical, ECA and sports exemptions) and "Total: x %". A semester that has just begun has only the total and summary rows, with blank percentages. Parser: `src/parse/attendance.js`. |
+| `/internal_assessment_marks/<id>` | **Internal assessment marks.** A two-row header: Class Test, Assignment, Attendance and IA, each a Max Marks and Marks Obtained pair. One row per paper: the name and eight numbers. Values are integers or decimals. Parser: `src/parse/assessment.js`. A semester with nothing yet has a table with no rows. |
+| `/continuous_assessment_marks/<id>` | **Continuous assessment marks.** Tutorial Activities, Attendance and Continuous Assessment, each a pair. One row per paper: the name and six values. A component a paper does not use reads "Not Applicable" in both cells. A semester with nothing yet shows a single message cell. Parser: `src/parse/assessment.js`. |
 | `/profile/calendar` | Not a college calendar: an order page for a society's photo calendar, closed. Nothing to read. |
 | `/profile/viewfiles` | A table of old exam notices as PDF links (SR.NO, Name Of Document, Uploading Date & Time). Not student records. |
 | `/newscirculars` | Notices list. The page is an empty table that a script fills by `POST`ing to `/newscirculars/list` and reading JSON (a server-side DataTables table). Not student records. |
@@ -170,9 +172,12 @@ data.
 | `/attendance@stku`, `/application`, `/elective_new_education` | `400`, `404`, `404` for this account (the tiles may be switched off or for other students). |
 
 **No timetable page, no college calendar and no results or grades page has
-been found**, so the `timetable`, `calendar` and `academic_history` readers
-stay placeholders. Results, if the portal has them, may sit behind a tile this
-account does not show or behind the marks pages above.
+been found.** The marks pages hold only internal and continuous assessment, not
+exam results, so the `timetable`, `calendar` and `academic_history` readers stay
+placeholders. They may exist behind a tile this account does not show.
+
+The paper names on these pages come without a paper code, so a paper is
+identified by its name.
 
 ## What is not known
 
@@ -188,9 +193,12 @@ Everything that needs a real sign-in to see:
   throws its cookies away when it finishes.
 - Whether a signed-in account can hold more than one session, and what the idle
   timeout is (the cookie lifetime says two hours at most).
-- Every page behind the login: dashboard, attendance, marks, timetable,
-  calendar, history. The readers in `src/readers/` are placeholders and the
-  schemas in `schema/` are drafts for exactly this reason.
+- Pages behind the login that this account does not show: timetable, college
+  calendar, exam results. Their readers in `src/readers/` are placeholders and
+  their schemas in `schema/` are drafts for exactly this reason. Only one
+  student's pages have been seen, so a layout that depends on programme (for
+  example the late-joining columns appearing only in some semesters) may have
+  more variants.
 - Whether any page behind the login needs JavaScript or loads data from a JSON
   endpoint. If so, that is a far better thing to read than HTML.
 - Whether the same email can belong to a student and to someone else (an

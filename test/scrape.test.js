@@ -18,7 +18,7 @@ test('the stages are the five data sets', () => {
 });
 
 test('readers without a recorded page are placeholders that say so', async () => {
-  for (const stage of STAGES.filter((s) => s !== 'dashboard')) {
+  for (const stage of STAGES.filter((s) => !['dashboard', 'academics'].includes(s))) {
     await assert.rejects(readers[stage]({}), (err) => err instanceof ReaderNotImplementedError && err.stage === stage && err.code === 'reader_not_implemented');
   }
 });
@@ -38,8 +38,9 @@ test('a scrape signs in, reports every unbuilt stage as an error, and validates 
   const p = await portal();
   const result = await scrape({ credentials: { email: FAKE_EMAIL, password: FAKE_PASSWORD }, client: p.client });
   assert.equal(result.schema_version, 0);
-  assert.deepEqual(result.errors.map((e) => e.stage), STAGES.filter((s) => s !== 'dashboard'));
+  assert.deepEqual(result.errors.map((e) => e.stage), STAGES.filter((s) => !['dashboard', 'academics'].includes(s)));
   assert.ok(result.dashboard);
+  assert.ok(result.academics);
   assert.ok(result.errors.every((e) => e.code === 'reader_not_implemented'));
   validate('result', result);
 });

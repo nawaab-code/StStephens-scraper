@@ -19,17 +19,51 @@ module.exports = {
     semesters: [{ number: 1, label: 'Semester 1' }, { number: 2, label: 'Semester 2' }],
   },
   academics: {
-    courses: [
+    semesters: [
       {
-        course_code: 'EX101',
-        title: 'Example Course One',
-        attendance: { classes_held: 20, classes_attended: 18, percentage: 90 },
-        marks: [
-          { component: 'Internal test', obtained: 8, maximum: 10 },
-          { component: 'Assignment', obtained: null, maximum: 5, remark: 'Absent' },
-        ],
+        number: 1,
+        attendance: {
+          papers: [
+            {
+              paper_name: 'Example Paper A',
+              months: [{
+                academic_year: '2030-2031',
+                month: 'June',
+                lectures: { held: 10, attended: 9, percentage: 90 },
+                tutorials: { held: null, attended: null, percentage: null },
+                practicals: { held: 2, attended: 2, percentage: 100 },
+                late_joining: { lectures: 1, tutorials: null, practicals: null },
+              }],
+            },
+          ],
+          totals: {
+            lectures: { held: 10, attended: 9, percentage: 90 },
+            tutorials: { held: null, attended: null, percentage: null },
+            practicals: { held: 2, attended: 2, percentage: 100 },
+            late_joining: null,
+          },
+          pre_exemption: { held: 12, attended: 11, percentage: 91.67 },
+          post_exemption: { held: 12, attended: 12, percentage: 100 },
+        },
+        internal_assessment: {
+          papers: [{
+            paper_name: 'Example Paper A',
+            class_test: { maximum: 10, obtained: 8, applicable: true },
+            assignment: { maximum: 10, obtained: 7.5, applicable: true },
+            attendance: { maximum: 5, obtained: 4, applicable: true },
+            total: { maximum: 25, obtained: 19.5, applicable: true },
+          }],
+        },
+        continuous_assessment: {
+          papers: [{
+            paper_name: 'Example Paper A',
+            tutorial_activities: { maximum: null, obtained: null, applicable: false },
+            attendance: { maximum: 5, obtained: 5, applicable: true },
+            total: { maximum: 5, obtained: 5, applicable: true },
+          }],
+        },
       },
-      { course_code: null, title: 'Example Course Two' },
+      { number: 2, attendance: null, internal_assessment: { papers: [] }, continuous_assessment: null },
     ],
   },
   timetable: {

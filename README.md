@@ -12,8 +12,9 @@ colleges.
 **Portal:** the [student login](https://apf.ststephens.edu)
 on the [St. Stephen's College site](https://www.ststephens.edu).
 
-> **Status: early draft.** Signing in and the profile and semester list work.
-> Attendance and marks are next. This project only reads pages that have been
+> **Status: early draft.** Signing in, the profile, the semester list, attendance
+> and internal and continuous assessment marks work. Timetable, calendar and
+> exam results have no page found yet. This project only reads pages that have been
 > recorded from the real portal and does not guess at markup it has not seen.
 > See [Status](#status).
 
@@ -25,9 +26,9 @@ on the [St. Stephen's College site](https://www.ststephens.edu).
 | Sign-in module (`createSession`) | **Built, partly assumed.** The form handling is checked against the real public page. A successful sign-in has been seen once (it lands on `/home`, a tile dashboard); what a *failed* one looks like is still **assumed** (see `src/loginResponse.js`). It fails closed on anything unexpected. |
 | Command line tool `ststephens-scrape` | **Built**: `check`, `login`, `scrape`. |
 | `dashboard` reader: profile (name, date of birth, programme, email, mobile, college id, enrollment and roll numbers, parents' names) and the list of semesters | **Built from real pages** (one student's), with parsers in `src/parse/`. |
-| `academics` reader: attendance and internal and continuous assessment marks, per semester | **Not built yet.** The pages are known (`/semester_attenadance/<id>` and two others) but have not been recorded. |
+| `academics` reader: attendance (per paper and month, with totals and the pre and post exemption percentages) and internal and continuous assessment marks, for every semester | **Built from real pages** (one student's, four semesters), with parsers in `src/parse/`. |
 | `timetable`, `calendar`, `academic_history` readers | **Not built, and no page found.** The signed-in home has no timetable, college calendar or results tile for the account tried. They stay placeholders that throw `reader_not_implemented`. |
-| JSON Schemas in [schema/](schema/) | `dashboard` is **observed**. The other four are **drafts**, guesses until checked against real pages. `schema_version` is `0` until then. |
+| JSON Schemas in [schema/](schema/) | `dashboard` and `academics` are **observed**. The other three are **drafts**, guesses until checked against real pages. `schema_version` is `0` until then. |
 | Tests | Unit tests against made-up pages and a local fake portal. None contacts the real portal. |
 
 ### What the portal's sign-in is

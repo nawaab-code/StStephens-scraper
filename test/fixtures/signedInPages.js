@@ -51,4 +51,54 @@ function semesterDashboardPage(semesters = [{ n: 1, id: 101 }, { n: 2, id: 102 }
 <h3>Attendance and IA/ CA Dash Board</h3>${panels}</div></body></html>`;
 }
 
-module.exports = { profilePage, semesterDashboardPage };
+const COLS = ['LD', 'LA', 'LA %', 'TH', 'TA', 'TA %', 'PH', 'PA', 'PA %'];
+const td = (v) => `<td>${v ?? ''}</td>`;
+
+/**
+ * An attendance page. `months` rows are [paper, year, month, ...values] with
+ * one value per column (blank is ''); `late` adds the three late-joining columns.
+ */
+function attendancePage({ title = 'Semester I Attendance', rows, late = false, totals, pre, post } = {}) {
+  const cols = late ? [...COLS, 'LJL', 'LJT', 'LJP'] : COLS;
+  const width = cols.length;
+  const dataRows = (rows ?? [
+    ['Example Paper A', '2030-2031', 'June', 10, 9, '90.00', 4, 4, '100.00', '', '', '', ...(late ? [1, 0, 0] : [])].slice(0, 3 + width),
+    ['Example Paper A', '2030-2031', 'July', 8, 6, '75.00', 4, 3, '75.00', 2, 2, '100.00', ...(late ? ['', '', ''] : [])].slice(0, 3 + width),
+    ['Example Paper B', '2030-2031', 'June', 6, 6, '100.00', '', '', '', '', '', '', ...(late ? ['', '', ''] : [])].slice(0, 3 + width),
+  ]).map((r) => `<tr>${r.map(td).join('')}</tr>`).join('');
+  const totalRow = totals === null ? '' : `<tr><td colspan="3">Total</td>${(totals ?? Array(width).fill(1)).map(td).join('')}</tr>`;
+  const summary = (label, formula, held, attended, percent) => `<tr><td>${label}</td><td colspan="2">LD + TH + PH</td>${td(held)}<td colspan="3">${formula}</td>${td(attended)}<td colspan="4">Total: ${percent} %</td></tr>`;
+  const pres = pre === null ? '' : summary('Pre Exemption Semester I %', 'LA + TA + PA', ...(pre ?? [30, 27, '90.00']));
+  const posts = post === null ? '' : summary('Post Exemption Semester I %', 'LA + TA + PA + EXM + EXECA + EXSP', ...(post ?? [30, 28, '93.33']));
+  return `<!DOCTYPE html><html><body><div class="container-fluid" id="white-bg"><div class="row">
+<div class="panel panel-default"><div class="panel-heading"><h3>${title}</h3></div>
+<div class="panel-body"><label class="control-label">Student Name : Test Student</label><label class="control-label">College ID : TEST-0001</label></div>
+<div class="panel-body"><div class="table-responsive"><table class="table table-bordered">
+<thead><tr><th>Paper Name</th><th>Year</th><th>Month</th>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+<tbody>${dataRows}${totalRow}${pres}${posts}</tbody></table></div>
+<p>Please Note : contact your teacher. Abbreviation: LD: Lecture Delivered</p></div></div></div></div></body></html>`;
+}
+
+const headerRow = (groups) => `<tr><th>#</th>${groups.map((g) => `<th colspan="2">${g}</th>`).join('')}</tr><tr><th>Paper Name</th>${groups.map((g, i) => (i === groups.length - 1 ? '<th>Total</th><th>Marks Obtained</th>' : '<th>Max Marks</th><th>Marks Obtained</th>')).join('')}</tr>`;
+
+/** An assessment page; each row is [paper, ...values] with two values per group. */
+function assessmentPage({ title, groups, rows }) {
+  const body = rows.map((r) => `<tr>${r.map(td).join('')}</tr>`).join('');
+  return `<!DOCTYPE html><html><body><div class="container-fluid" id="white-bg"><div class="row">
+<div class="panel panel-default"><div class="panel-heading"><h3>${title}</h3></div>
+<div class="panel-body"><table class="table table-bordered"><thead>${headerRow(groups)}</thead><tbody>${body}</tbody></table></div></div></div></div></body></html>`;
+}
+
+const internalAssessmentPage = ({ title = 'Semester I Internal Assessment Marks Details', rows } = {}) => assessmentPage({
+  title,
+  groups: ['Class Test', 'Assignment', 'Attendance', 'IA'],
+  rows: rows ?? [['Example Paper A', 10, 8, 10, '7.5', 5, 4, 25, '19.5'], ['Example Paper B', 10, 9, 10, 10, 5, 5, 25, 24]],
+});
+
+const continuousAssessmentPage = ({ title = 'Semester I Continuous Assessment Marks Details', rows } = {}) => assessmentPage({
+  title,
+  groups: ['Tutorial Activities', 'Attendance', 'Continuous Assessment'],
+  rows: rows ?? [['Example Paper A', 10, 9, 5, 4, 15, 13], ['Example Paper B', 'Not Applicable', 'Not Applicable', 5, 5, 5, 5]],
+});
+
+module.exports = { profilePage, semesterDashboardPage, attendancePage, internalAssessmentPage, continuousAssessmentPage };

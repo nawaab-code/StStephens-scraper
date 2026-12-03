@@ -41,13 +41,16 @@ test('dashboard: the student needs a name and nothing may be an empty string', (
   rejects('dashboard', empty);
 });
 
-test('academics: percentage is 0 to 100 and counts are not negative', () => {
-  const over = clone(docs.academics);
-  over.courses[0].attendance.percentage = 101;
-  rejects('academics', over);
+test('academics: counts are not negative and `applicable` is a boolean', () => {
   const negative = clone(docs.academics);
-  negative.courses[0].attendance.classes_held = -1;
+  negative.semesters[0].attendance.papers[0].months[0].lectures.held = -1;
   rejects('academics', negative);
+  const flag = clone(docs.academics);
+  flag.semesters[0].internal_assessment.papers[0].total.applicable = 'yes';
+  rejects('academics', flag);
+  const loose = clone(docs.academics);
+  loose.semesters[0].attendance.papers[0].paper_code = 'X';
+  rejects('academics', loose);
 });
 
 test('timetable and calendar: bad times and dates are refused', () => {

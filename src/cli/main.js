@@ -3,7 +3,7 @@
  *
  *   ststephens-scrape check              fetch the public sign-in page and check its shape (no credentials)
  *   ststephens-scrape login              sign in and out again, to test credentials
- *   ststephens-scrape scrape [--stage]   sign in and read data sets (readers are not built yet)
+ *   ststephens-scrape scrape [--stage]   sign in and read data sets
  *
  * Credentials come from stdin (JSON) or a terminal prompt, never from
  * arguments. Results are JSON on stdout; diagnostics go to stderr.
@@ -17,7 +17,7 @@ const { readCredentials } = require('./input');
 const HELP = `ststephens-scrape ${version}
 
 Reads your own records from the St. Stephen's College student portal.
-Early draft: only signing in is built.
+Early draft: signing in, the profile, attendance and assessment marks work.
 
 Usage:
   ststephens-scrape check
@@ -29,8 +29,8 @@ Commands:
            Sends no credentials.
   login    Sign in with your own email and password, then forget the session.
   scrape   Sign in and read data sets (${STAGES.join(', ')}).
-           The readers are placeholders until the pages behind the login have
-           been recorded, so this currently reports "reader_not_implemented".
+           Data sets with no known page yet (timetable, calendar,
+           academic_history) report "reader_not_implemented".
 
 Credentials:
   Piped on stdin as one JSON object: {"email": "...", "password": "..."}

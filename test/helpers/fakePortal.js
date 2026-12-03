@@ -7,7 +7,9 @@
  */
 const http = require('node:http');
 const { FAKE_EMAIL, FAKE_PASSWORD, loginPage, placeholderSignedInPage } = require('../fixtures/loginPages');
-const { profilePage, semesterDashboardPage } = require('../fixtures/signedInPages');
+const {
+  profilePage, semesterDashboardPage, attendancePage, internalAssessmentPage, continuousAssessmentPage,
+} = require('../fixtures/signedInPages');
 
 /**
  * @param {object} [options]
@@ -51,6 +53,15 @@ async function startFakePortal({ onFailure = 'rerender', page = loginPage() } = 
       if (req.method === 'GET' && req.url === '/page-a') return html(200, isAuthed ? '<h1>Page A</h1>' : page);
       if (req.method === 'GET' && req.url === '/profile_info') return html(200, isAuthed ? profilePage() : page);
       if (req.method === 'GET' && req.url === '/semester_attenadance_dashboard') return html(200, isAuthed ? semesterDashboardPage() : page);
+      const semesterPage = /^\/(semester_attenadance|internal_assessment_marks|continuous_assessment_marks)\/(101|102)$/.exec(req.url);
+      if (req.method === 'GET' && semesterPage) {
+        if (!isAuthed) return html(200, page);
+        const second = semesterPage[2] === '102';
+        const title = (what) => `Semester ${second ? 'II' : 'I'} ${what}`;
+        if (semesterPage[1] === 'semester_attenadance') return html(200, attendancePage({ title: title('Attendance'), late: !second }));
+        if (semesterPage[1] === 'internal_assessment_marks') return html(200, internalAssessmentPage({ title: title('Internal Assessment Marks Details') }));
+        return html(200, continuousAssessmentPage({ title: title('Continuous Assessment Marks Details') }));
+      }
       if (req.url === '/leave') return html(302, '', { location: 'http://other.invalid/x' });
       if (req.url === '/loop') return html(302, '', { location: '/loop' });
       if (req.url === '/limited') return html(429, 'slow down');

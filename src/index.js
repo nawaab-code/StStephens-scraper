@@ -2,8 +2,8 @@
  * ststephens-scraper: read a student's own records from the St. Stephen's
  * College student portal with their own credentials.
  *
- * Status: early draft. Signing in is built; the readers for the pages behind
- * the login are not (see README.md). Main entry points are `createSession`
+ * Status: early draft. Signing in, the profile, attendance and assessment marks
+ * are built; timetable, calendar and results have no known page (see README.md). Main entry points are `createSession`
  * (one sign-in, then page fetches), `scrape` (one sign-in, chosen stages, one
  * result document) and `checkLoginPage` (no credentials).
  */
@@ -25,7 +25,7 @@ module.exports = {
   SCHEMA_VERSION,
   PORTAL_ORIGIN,
   validateCredentials,
-  // Readers (placeholders until the pages behind the login have been recorded)
+  // Readers (timetable, calendar and academic_history are placeholders: no page found yet)
   readers,
   // Pure parsers
   parseLoginPage,
