@@ -21,7 +21,7 @@ on the [St. Stephen's College site](https://www.ststephens.edu).
 | Piece | State |
 | --- | --- |
 | Public sign-in page: fields, cookies, bot checks | **Observed** (read-only, no sign-in). Notes in [docs/portal-notes.md](docs/portal-notes.md). |
-| Sign-in module (`createSession`) | **Built, partly assumed.** The form handling is checked against the real public page. What a *successful* and a *failed* sign-in look like is **assumed**, because no real sign-in has been seen (see `src/loginResponse.js`). It fails closed on anything unexpected. |
+| Sign-in module (`createSession`) | **Built, partly assumed.** The form handling is checked against the real public page. A successful sign-in has been seen once (it lands on `/home`, a tile dashboard); what a *failed* one looks like is still **assumed** (see `src/loginResponse.js`). It fails closed on anything unexpected. |
 | Command line tool `ststephens-scrape` | **Built**: `check`, `login`, `scrape`. |
 | Readers for the pages behind the login (dashboard, attendance and marks, timetable, calendar, academic history) | **Not built.** Placeholders that throw `reader_not_implemented`. |
 | JSON Schemas in [schema/](schema/) | **Draft, unverified.** Written before anyone signed in, from what a student portal is likely to show. Every field is a guess until checked against real pages. `schema_version` is `0` until then. |
@@ -132,7 +132,9 @@ node tools/capture-portal-page.js --out ~/ststephens-captures
 ```
 
 It signs in, saves the page the sign-in lands on, and lists the links on it.
-Name more pages with `--path /some/page`. The saved pages contain **your own
+Name more pages with `--path /some/page` (it skips sign-out, password, payment
+and booking pages on purpose). [docs/portal-notes.md](docs/portal-notes.md)
+lists the pages the signed-in home links to. The saved pages contain **your own
 real data**: the tool writes outside this repository, refuses to write inside
 it, and what it saves must never be committed or pasted anywhere public. A
 reader is then written from the page's *shape*, with a fixture made up by hand.

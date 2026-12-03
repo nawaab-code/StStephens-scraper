@@ -126,6 +126,36 @@ Consequences for the scraper:
   signs in. If they do, the session layer can be swapped for a browser
   without changing the public API.
 
+## Observed once the student ran the capture tool (2026-12-03)
+
+The account owner signed in on their own machine with
+`tools/capture-portal-page.js`. Only structure is recorded here; no personal
+data.
+
+- **A successful sign-in ends on `/home`** with HTTP 200 and a page that has no
+  sign-in form. This matches the rule in `src/loginResponse.js` for success.
+  (How a *failed* sign-in looks is still not seen.)
+- `/home` is a dashboard of image tiles ("Online Academic Portal Dashboard",
+  "Access List"). The tiles are links wrapped around images with no text, so
+  their meaning comes from the image file name, for example `attendance.png`.
+  Pages the tiles point to (paths only, none of them read yet): `/profile_info`
+  (profile), `/profile/edit`, `/profile/calendar`, `/semester_attenadance_dashboard`
+  and `/attendance@stku` and `/application` (attendance tiles), `/paper`,
+  `/profile/viewfiles` (exam notice icon), `/elective_new_education`,
+  `/cluster_paper_new_education`, `/certificate`, `/newscirculars`,
+  `/avnoticeboard`, `/download-center`, plus fee, residence, booking, yearbook
+  and similar pages that are not academic records.
+- Some tile paths contain an opaque id derived from the student (for example a
+  fee-bill link). The scraper must take such links from the page, never build
+  them.
+- **A sign-out link exists: `/profile/logout`.** It has not been opened.
+- There is **no timetable tile**, and no tile labelled marks or results. Marks
+  may be behind the attendance pages or a form on the home page that posts to
+  `/internal_marks_confirmation`; that is unconfirmed.
+- The home page also holds three small forms that post to `/download_admitcard`,
+  `/internal_marks_confirmation` and a separate host (`efile.ststephens.edu`).
+  The scraper must not submit any form it has not been asked to.
+
 ## What is not known
 
 Everything that needs a real sign-in to see:
@@ -134,11 +164,10 @@ Everything that needs a real sign-in to see:
   whether repeated failures lock the account or add a captcha. (The scraper
   assumes a failure re-renders the login form or redirects back to it; see
   `src/loginResponse.js`.)
-- What a **successful** sign-in looks like: the redirect target, the landing
-  page, whether `ci_session` changes, and whether the response sets other
-  cookies.
-- Whether the portal has a **sign-out** URL. The scraper does not guess one; it
-  just throws its cookies away when it finishes.
+- Whether `ci_session` changes on a successful sign-in, and whether the
+  response sets other cookies. (The landing page is known; see above.)
+- What `/profile/logout` does exactly. The scraper does not call it; it just
+  throws its cookies away when it finishes.
 - Whether a signed-in account can hold more than one session, and what the idle
   timeout is (the cookie lifetime says two hours at most).
 - Every page behind the login: dashboard, attendance, marks, timetable,

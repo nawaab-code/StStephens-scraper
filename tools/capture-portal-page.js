@@ -25,6 +25,10 @@ const { ScraperError } = require('../src/errors');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 
+// Pages this tool never opens, even when asked: they end the session, change the
+// account, or lead to a payment. Merely reading the others is what a click does.
+const AVOID = /logout|changepassword|password|bill|pay|booking|departure|visitor|download/i;
+
 function isInside(parent, child) {
   const rel = path.relative(parent, child);
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
@@ -73,7 +77,18 @@ async function main(argv) {
     const targets = [session.landingPath, ...paths];
     let links = [];
     for (const target of targets) {
-      const page = await session.get(target);
+      if (target !== session.landingPath && AVOID.test(target)) {
+        process.stdout.write(`skipped ${target}: signs out, changes the account or takes a payment\n`);
+        continue;
+      }
+      let page;
+      try {
+        page = await session.get(target);
+      } catch (err) {
+        // One bad page should not lose the others.
+        process.stdout.write(`failed ${target}: ${err instanceof ScraperError ? err.code : 'error'}\n`);
+        continue;
+      }
       const name = fileNameFor(new URL(page.url).pathname);
       fs.writeFileSync(path.join(dir, name), page.text, { mode: 0o600 });
       process.stdout.write(`saved ${name} (HTTP ${page.status}, ${page.text.length} characters) from ${new URL(page.url).pathname}\n`);
