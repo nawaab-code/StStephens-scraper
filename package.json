@@ -1,0 +1,52 @@
+{
+  "name": "ststephens-scraper",
+  "version": "0.0.1",
+  "description": "Read a student's own records from the St. Stephen's College student portal with their own credentials. Early draft: only the sign-in is built.",
+  "license": "PolyForm-Strict-1.0.0",
+  "author": "Nawaab Labs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nawaab-code/StStephens-scraper.git"
+  },
+  "homepage": "https://github.com/nawaab-code/StStephens-scraper#readme",
+  "bugs": {
+    "url": "https://github.com/nawaab-code/StStephens-scraper/issues"
+  },
+  "keywords": [
+    "scraper",
+    "student-records",
+    "ststephens"
+  ],
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./errors": "./src/errors.js",
+    "./schema/*.json": "./schema/*.json",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "ststephens-scrape": "bin/ststephens-scrape.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "schema/",
+    "tools/",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --test && node bin/ststephens-scrape.js --help"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
+}
