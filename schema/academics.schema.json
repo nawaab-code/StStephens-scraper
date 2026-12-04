@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nawaab-code/StStephens-scraper/main/schema/academics.schema.json",
+  "title": "Academics: attendance and assessment marks per semester",
+  "description": "OBSERVED once: written from one student's real attendance, internal assessment and continuous assessment pages, for four semesters. ACADEMIC data: a student's own attendance and internal marks. Closed on purpose: every object sets additionalProperties false so a consumer can refuse unknown fields, and nothing here names a student (no name, email, roll number or photo). A paper is named by its `paper_name` only; the portal shows no paper code on these pages. A semester's `attendance`, `internal_assessment` and `continuous_assessment` are each null when that page could not be read, and have an empty `papers` array when the page was read and had no rows yet.",
+  "x-status": "observed",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["semesters"],
+  "properties": {
+    "semesters": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "attendance", "internal_assessment", "continuous_assessment"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "attendance": { "oneOf": [{ "$ref": "#/$defs/attendance" }, { "type": "null" }] },
+          "internal_assessment": {
+            "oneOf": [
+              { "$ref": "#/$defs/assessment" },
+              { "type": "null" }
+            ]
+          },
+          "continuous_assessment": {
+            "oneOf": [
+              { "$ref": "#/$defs/assessment" },
+              { "type": "null" }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": {
+      "description": "Classes held, classes attended and the portal's percentage for one kind of class. Any of them is null when the portal's cell is blank.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["held", "attended", "percentage"],
+      "properties": {
+        "held": { "type": ["number", "null"], "minimum": 0 },
+        "attended": { "type": ["number", "null"], "minimum": 0 },
+        "percentage": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "lateJoining": {
+      "description": "Late-joining counts (LJL, LJT, LJP). Present as null on the whole group when the semester's table has no such columns.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lectures", "tutorials", "practicals"],
+      "properties": {
+        "lectures": { "type": ["number", "null"], "minimum": 0 },
+        "tutorials": { "type": ["number", "null"], "minimum": 0 },
+        "practicals": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lectures", "tutorials", "practicals", "late_joining"],
+      "properties": {
+        "lectures": { "$ref": "#/$defs/count" },
+        "tutorials": { "$ref": "#/$defs/count" },
+        "practicals": { "$ref": "#/$defs/count" },
+        "late_joining": { "oneOf": [{ "$ref": "#/$defs/lateJoining" }, { "type": "null" }] }
+      }
+    },
+    "exemptionSummary": {
+      "description": "The portal's overall percentage for the semester: everything held against everything attended, before or after exemptions (medical, ECA and sports) are added to attended.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["held", "attended", "percentage"],
+      "properties": {
+        "held": { "type": ["number", "null"], "minimum": 0 },
+        "attended": { "type": ["number", "null"], "minimum": 0 },
+        "percentage": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "attendance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["papers", "totals", "pre_exemption", "post_exemption"],
+      "properties": {
+        "papers": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["paper_name", "months"],
+            "properties": {
+              "paper_name": { "$ref": "common.schema.json#/$defs/title" },
+              "months": {
+                "type": "array",
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["academic_year", "month", "lectures", "tutorials", "practicals", "late_joining"],
+                  "properties": {
+                    "academic_year": { "$ref": "common.schema.json#/$defs/nullableText" },
+                    "month": { "$ref": "common.schema.json#/$defs/nullableText" },
+                    "lectures": { "$ref": "#/$defs/count" },
+                    "tutorials": { "$ref": "#/$defs/count" },
+                    "practicals": { "$ref": "#/$defs/count" },
+                    "late_joining": { "oneOf": [{ "$ref": "#/$defs/lateJoining" }, { "type": "null" }] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "totals": {
+          "description": "The portal's Total row over every paper and month. Null if the page has none.",
+          "oneOf": [{ "$ref": "#/$defs/counts" }, { "type": "null" }]
+        },
+        "pre_exemption": { "oneOf": [{ "$ref": "#/$defs/exemptionSummary" }, { "type": "null" }] },
+        "post_exemption": { "oneOf": [{ "$ref": "#/$defs/exemptionSummary" }, { "type": "null" }] }
+      }
+    },
+    "component": {
+      "description": "One assessed component: max marks and marks obtained. When the portal says Not Applicable, `applicable` is false and both numbers are null. A blank cell is null with `applicable` true.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maximum", "obtained", "applicable"],
+      "properties": {
+        "maximum": { "type": ["number", "null"], "minimum": 0 },
+        "obtained": { "type": ["number", "null"], "minimum": 0 },
+        "applicable": { "type": "boolean" }
+      }
+    },
+    "assessment": {
+      "description": "Internal assessment papers carry class_test, assignment, attendance and total. Continuous assessment papers carry tutorial_activities, attendance and total. A paper has only the components of its kind.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["papers"],
+      "properties": {
+        "papers": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["paper_name", "attendance", "total"],
+            "properties": {
+              "paper_name": { "$ref": "common.schema.json#/$defs/title" },
+              "class_test": { "$ref": "#/$defs/component" },
+              "assignment": { "$ref": "#/$defs/component" },
+              "tutorial_activities": { "$ref": "#/$defs/component" },
+              "attendance": { "$ref": "#/$defs/component" },
+              "total": { "$ref": "#/$defs/component" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

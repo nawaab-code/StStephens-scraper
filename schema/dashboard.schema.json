@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nawaab-code/StStephens-scraper/main/schema/dashboard.schema.json",
+  "title": "Dashboard: the student's profile and their semesters",
+  "description": "OBSERVED once: written from one real signed-in profile page and one real semester list, so the fields below exist on the portal, but only one student's pages have been seen and optional values may be blank for others. IDENTITY and personal data: who the student is, including date of birth, mobile number and parents' names. A consumer that does not trust a client to say who it is should not accept this from one. Values the portal leaves blank are null.",
+  "x-status": "observed",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["student", "semesters"],
+  "properties": {
+    "student": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "date_of_birth", "programme", "email", "mobile", "college_id", "enrollment_number", "roll_number", "father_name", "mother_name"],
+      "properties": {
+        "name": { "$ref": "common.schema.json#/$defs/title" },
+        "date_of_birth": {
+          "description": "The portal writes it as YYYY-MM-DD. Null if blank or in any other form.",
+          "oneOf": [{ "$ref": "common.schema.json#/$defs/plainDate" }, { "type": "null" }]
+        },
+        "programme": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "email": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "mobile": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "college_id": {
+          "description": "The portal's \"CollegeID\".",
+          "$ref": "common.schema.json#/$defs/nullableText"
+        },
+        "enrollment_number": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "roll_number": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "father_name": { "$ref": "common.schema.json#/$defs/nullableText" },
+        "mother_name": { "$ref": "common.schema.json#/$defs/nullableText" }
+      }
+    },
+    "semesters": {
+      "description": "The semesters the attendance dashboard lists, in the portal's order. Their attendance and marks are read by the `academics` stage.",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "label"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "label": { "$ref": "common.schema.json#/$defs/title" }
+        }
+      }
+    }
+  }
+}

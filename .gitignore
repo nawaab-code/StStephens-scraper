@@ -13,9 +13,13 @@ error_*.png
 # Credentials, in any form
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 cookies*.json
 storage-state*.json
 
 .DS_Store
+storage-state*.json
+captures/
+*.har
